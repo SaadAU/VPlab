@@ -1,0 +1,196 @@
+@page "/students"
+@rendermode InteractiveServer
+@using StudentBlazor.Models
+@inject HttpClient Http
+
+<PageTitle>Students</PageTitle>
+
+<h3>Students</h3>
+
+@if (message != "")
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<EditForm Model="student" OnValidSubmit="Save" FormName="studentForm" class="mb-4">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-2">
+        <label class="form-label">Name</label>
+        <InputText class="form-control" @bind-Value="student.Name" />
+    </div>
+    <div class="mb-2">
+        <label class="form-label">Email</label>
+        <InputText class="form-control" @bind-Value="student.Email" />
+    </div>
+    <div class="mb-2">
+        <label class="form-label">Age</label>
+        <InputNumber class="form-control" @bind-Value="student.Age" />
+    </div>
+    <div class="mb-2">
+        <label class="form-label">Department</label>
+        <InputSelect class="form-select" @bind-Value="student.DepartmentId">
+            <option value="0">-- Select --</option>
+            @foreach (var department in departments)
+            {
+                <option value="@department.Id">@department.Name</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-primary">@(student.Id == 0 ? "Add" : "Update")</button>
+    <button type="button" class="btn btn-secondary" @onclick="Clear">Clear</button>
+</EditForm>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Age</th>
+            <th>Department (change = PATCH)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in students)
+        {
+            <tr @key="item.Id">
+                <td>@item.Id</td>
+                <td>@item.Name</td>
+                <td>@item.Email</td>
+                <td>@item.Age</td>
+                <td>
+                    <select class="form-select" value="@item.DepartmentId"
+                            @onchange="e => ChangeDepartment(item.Id, e)">
+                        @foreach (var department in departments)
+                        {
+                            <option value="@department.Id">@department.Name</option>
+                        }
+                    </select>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-warning" @onclick="() => Edit(item.Id)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(item.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4>Students per Department</h4>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Department</th>
+            <th>Students</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var department in counts)
+        {
+            <tr>
+                <td>@department.Name</td>
+                <td>@department.StudentCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Student> students = new();
+    private List<Department> departments = new();
+    private List<Department> counts = new();
+    private Student student = new();
+    private string message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    // GET
+    private async Task LoadData()
+    {
+        try
+        {
+            students = await Http.GetFromJsonAsync<List<Student>>("api/students") ?? new();
+            departments = await Http.GetFromJsonAsync<List<Department>>("api/departments") ?? new();
+            counts = await Http.GetFromJsonAsync<List<Department>>("api/departments/counts") ?? new();
+        }
+        catch (HttpRequestException ex)
+        {
+            message = "API error: " + ex.Message;
+        }
+    }
+
+    // GET one, to fill the form
+    private async Task Edit(int id)
+    {
+        try
+        {
+            student = await Http.GetFromJsonAsync<Student>($"api/students/{id}") ?? new();
+            message = "";
+        }
+        catch (HttpRequestException ex)
+        {
+            message = "API error: " + ex.Message;
+        }
+    }
+
+    // POST (new) or PUT (existing)
+    private async Task Save()
+    {
+        await Send(() => student.Id == 0
+            ? Http.PostAsJsonAsync("api/students", student)
+            : Http.PutAsJsonAsync($"api/students/{student.Id}", student),
+            "Student saved.");
+    }
+
+    // PATCH: send only the field that changed
+    private async Task ChangeDepartment(int id, ChangeEventArgs e)
+    {
+        var patch = new StudentPatch { DepartmentId = int.Parse(e.Value!.ToString()!) };
+
+        await Send(() => Http.PatchAsJsonAsync($"api/students/{id}", patch), "Department changed.");
+    }
+
+    // DELETE
+    private async Task Delete(int id)
+    {
+        await Send(() => Http.DeleteAsync($"api/students/{id}"), "Student deleted.");
+    }
+
+    // Runs a request, shows the result, then reloads the tables.
+    private async Task Send(Func<Task<HttpResponseMessage>> request, string successMessage)
+    {
+        try
+        {
+            HttpResponseMessage response = await request();
+
+            if (response.IsSuccessStatusCode)
+            {
+                message = successMessage;
+                student = new();
+                await LoadData();
+            }
+            else
+            {
+                message = "Request failed: " + (int)response.StatusCode + " " + response.ReasonPhrase;
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            message = "API error: " + ex.Message;
+        }
+    }
+
+    private void Clear()
+    {
+        student = new();
+        message = "";
+    }
+}

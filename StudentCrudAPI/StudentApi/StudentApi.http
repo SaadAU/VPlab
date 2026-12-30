@@ -1,0 +1,27 @@
+@host = http://localhost:5100
+
+GET {{host}}/api/students
+
+###
+GET {{host}}/api/students/1
+
+###
+POST {{host}}/api/students
+Content-Type: application/json
+
+{ "name": "Usman", "email": "usman@example.com", "age": 20, "departmentId": 1 }
+
+###
+PUT {{host}}/api/students/1
+Content-Type: application/json
+
+{ "name": "Ali Khan", "email": "ali@example.com", "age": 23, "departmentId": 2 }
+
+###
+PATCH {{host}}/api/students/1
+Content-Type: application/json
+
+{ "age": 25 }
+
+###
+DELETE {{host}}/api/students/1

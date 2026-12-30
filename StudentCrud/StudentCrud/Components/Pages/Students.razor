@@ -1,0 +1,176 @@
+@page "/students"
+@rendermode InteractiveServer
+@using StudentCrud.Models
+@using StudentCrud.DL
+@inject StudentDL StudentDL
+@inject DepartmentDL DepartmentDL
+
+<PageTitle>Students</PageTitle>
+
+<h3>Students</h3>
+
+@if (message != "")
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<EditForm Model="student" OnValidSubmit="Save" FormName="studentForm" class="mb-4">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-2">
+        <label class="form-label">Name</label>
+        <InputText class="form-control" @bind-Value="student.Name" />
+    </div>
+    <div class="mb-2">
+        <label class="form-label">Email</label>
+        <InputText class="form-control" @bind-Value="student.Email" />
+    </div>
+    <div class="mb-2">
+        <label class="form-label">Age</label>
+        <InputNumber class="form-control" @bind-Value="student.Age" />
+    </div>
+    <div class="mb-2">
+        <label class="form-label">Department</label>
+        <InputSelect class="form-select" @bind-Value="student.DepartmentId">
+            <option value="0">-- Select --</option>
+            @foreach (var department in departments)
+            {
+                <option value="@department.Id">@department.Name</option>
+            }
+        </InputSelect>
+    </div>
+
+    <button type="submit" class="btn btn-primary">@(student.Id == 0 ? "Add" : "Update")</button>
+    <button type="button" class="btn btn-secondary" @onclick="Clear">Clear</button>
+</EditForm>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Age</th>
+            <th>Department</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in students)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Name</td>
+                <td>@item.Email</td>
+                <td>@item.Age</td>
+                <td>@item.DepartmentName</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" @onclick="() => Edit(item)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(item.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4>Students per Department</h4>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Department</th>
+            <th>Students</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var department in counts)
+        {
+            <tr>
+                <td>@department.Name</td>
+                <td>@department.StudentCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Student> students = new();
+    private List<Department> departments = new();
+    private List<Department> counts = new();
+    private Student student = new();
+    private string message = "";
+
+    protected override void OnInitialized()
+    {
+        LoadStudents();
+    }
+
+    private void LoadStudents()
+    {
+        try
+        {
+            students = StudentDL.GetAll();
+            departments = DepartmentDL.GetAll();
+            counts = DepartmentDL.GetStudentCounts();
+        }
+        catch (Exception ex)
+        {
+            message = "Database error: " + ex.Message;
+        }
+    }
+
+    private void Save()
+    {
+        try
+        {
+            if (student.Id == 0)
+                StudentDL.Add(student);
+            else
+                StudentDL.Update(student);
+
+            message = "Student saved.";
+            student = new();
+            LoadStudents();
+        }
+        catch (Exception ex)
+        {
+            message = "Database error: " + ex.Message;
+        }
+    }
+
+    // Copies the selected row into the form.
+    private void Edit(Student selected)
+    {
+        student = new Student
+        {
+            Id = selected.Id,
+            Name = selected.Name,
+            Email = selected.Email,
+            Age = selected.Age,
+            DepartmentId = selected.DepartmentId
+        };
+        message = "";
+    }
+
+    private void Delete(int id)
+    {
+        try
+        {
+            StudentDL.Delete(id);
+            message = "Student deleted.";
+            student = new();
+            LoadStudents();
+        }
+        catch (Exception ex)
+        {
+            message = "Database error: " + ex.Message;
+        }
+    }
+
+    private void Clear()
+    {
+        student = new();
+        message = "";
+    }
+}

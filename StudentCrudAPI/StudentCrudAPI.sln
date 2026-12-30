@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentApi", "StudentApi\StudentApi.csproj", "{FCB4D23C-4387-4244-A97D-67D6FD407264}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StudentBlazor", "StudentBlazor\StudentBlazor.csproj", "{72AF2CA2-0952-4B33-9869-DA2478D88CDF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FCB4D23C-4387-4244-A97D-67D6FD407264}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FCB4D23C-4387-4244-A97D-67D6FD407264}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FCB4D23C-4387-4244-A97D-67D6FD407264}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FCB4D23C-4387-4244-A97D-67D6FD407264}.Release|Any CPU.Build.0 = Release|Any CPU
+		{72AF2CA2-0952-4B33-9869-DA2478D88CDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{72AF2CA2-0952-4B33-9869-DA2478D88CDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{72AF2CA2-0952-4B33-9869-DA2478D88CDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{72AF2CA2-0952-4B33-9869-DA2478D88CDF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
